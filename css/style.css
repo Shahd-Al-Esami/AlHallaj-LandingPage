@@ -1,0 +1,178 @@
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-cream font-sans text-navy;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-sm font-bold transition duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer;
+  }
+  .btn-navy {
+    @apply bg-navy text-white;
+  }
+  .btn-gold {
+    @apply bg-gold text-white;
+  }
+  .eyebrow {
+    @apply mb-3 flex items-center gap-2.5 text-xs sm:text-[13px] font-bold tracking-[0.02em] text-gold;
+  }
+  .text-link {
+    @apply inline-flex items-center gap-2.5 text-sm font-bold transition hover:text-gold;
+  }
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+/* انتقال سلس لقائمة التنقل على الجوال */
+.mobile-nav {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top center;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.24s ease;
+}
+
+.mobile-nav.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #b98c45;
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 112px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+/* مسافات موحدة ومتوازنة لجميع الأقسام */
+.sec {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .sec {
+    padding-top: 84px;
+    padding-bottom: 84px;
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sec {
+    padding-top: 104px;
+    padding-bottom: 104px;
+    padding-inline: 32px;
+  }
+}
+
+.site-footer {
+  padding-top: 56px;
+  padding-bottom: 24px;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .site-footer {
+    padding-top: 64px;
+    padding-bottom: 28px;
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-footer {
+    padding-inline: 32px;
+  }
+}
+
+.h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+/* حركة الظهور السلسة */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* تمييز المرحلة النشطة في الخط الزمني */
+.timeline-step.is-active {
+  border-color: #b98c45;
+  background-color: #ffffff;
+  box-shadow: 0 10px 24px rgba(20, 36, 61, 0.08);
+  transform: translateY(-2px);
+}
+
+.timeline-step.is-active .step-dot {
+  background-color: #b98c45;
+  box-shadow: 0 0 0 5px rgba(185, 140, 69, 0.22);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  font-family: "Tajawal", sans-serif;
+  direction: rtl;
+  text-align: right;
+  background: #faf7f1;
+  border: 1px solid #e1dacd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

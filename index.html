@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حلويات الحلّاج | السويداء</title>
+  <meta name="description" content="حلويات الحلّاج في السويداء وشهبا: حلويات شرقية وكيك مناسبات تُحضّر يومياً بعناية مع توصيل مجاني." />
+
+  <!-- الخطوط -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- خريطة Leaflet التفاعلية -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Tailwind CSS (CDN) + إعدادات الهوية -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#faf7f1",
+            navy: "#14243d",
+            gold: "#b98c45",
+            muted: "#616977",
+            line: "#e1dacd",
+            light: "#f3ead9",
+          },
+          fontFamily: {
+            sans: ["Tajawal", "sans-serif"],
+            grotesk: ["Space Grotesk", "sans-serif"],
+          },
+          keyframes: {
+            arrive: { from: { opacity: 0, transform: "translateY(16px)" }, to: { opacity: 1, transform: "none" } },
+            photo: { from: { transform: "scale(1.06)" }, to: { transform: "scale(1)" } },
+            shimmer: {
+              "0%": { transform: "translateX(140%) skewX(-20deg)" },
+              "100%": { transform: "translateX(-140%) skewX(-20deg)" },
+            },
+            goldPulse: {
+              "0%, 100%": {
+                boxShadow: "0 0 0 0 rgba(185, 140, 69, 0.55), 0 10px 24px rgba(20, 36, 61, 0.25)",
+              },
+              "50%": {
+                boxShadow: "0 0 0 10px rgba(185, 140, 69, 0), 0 12px 30px rgba(185, 140, 69, 0.55)",
+              },
+            },
+          },
+          animation: {
+            arrive: "arrive .8s both",
+            photo: "photo 1.5s both",
+            shimmer: "shimmer 3.2s infinite ease-in-out",
+            "gold-pulse": "goldPulse 2.4s infinite ease-in-out",
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- نظام المسافات الموحّد (يأتي بعد styles.css ليأخذ الأولوية) -->
+  <style>
+    :root {
+      --gutter: 1rem;      /* الهامش الجانبي */
+      --section-y: 3.5rem; /* الحشوة العمودية للأقسام */
+      --head-gap: 2rem;    /* المسافة بين عنوان القسم ومحتواه */
+      --grid-gap: 1.25rem; /* المسافة بين البطاقات */
+    }
+    @media (min-width: 640px) {
+      :root { --gutter: 1.5rem; --section-y: 4.5rem; --grid-gap: 1.5rem; }
+    }
+    @media (min-width: 1024px) {
+      :root { --gutter: 2rem; --section-y: 5.5rem; }
+    }
+
+    /* الحاوية الموحدة: نفس العرض ونفس الهامش في كل الأقسام */
+    .container-x {
+      width: 100%;
+      max-width: 1160px;
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+    /* القسم: حشوة عمودية فقط، والهامش الجانبي من الحاوية */
+    .sec { padding-block: var(--section-y); padding-inline: 0; }
+    .py-section { padding-block: var(--section-y); }
+    .site-footer {
+      padding-block: clamp(2.5rem, 6vw, 3.5rem) 1.5rem;
+      padding-inline: 0;
+    }
+    .section-head { margin-bottom: var(--head-gap); }
+    /* الأيقونة ملاصقة للنص في الأزرار والروابط */
+    .btn, .text-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .text-link { justify-content: flex-start; }
+    .btn .icon, .text-link .icon { flex-shrink: 0; margin: 0; }
+    .grid-gap { gap: var(--grid-gap); }
+    /* عناصر ثابتة لا تتجاوز حافة الشاشة */
+    img, video, svg { max-width: 100%; }
+    html { scroll-padding-top: 3.5rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-shimmer, .animate-gold-pulse, .animate-arrive, .animate-photo { animation: none !important; }
+    }
+  </style>
+</head>
+
+<!-- overflow-x-clip بدل hidden حتى لا يكسر الشريط العلوي المثبّت (sticky) -->
+<body class="overflow-x-clip bg-cream font-sans text-navy antialiased selection:bg-gold/25 selection:text-navy">
+  <!-- أيقونات SVG -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></symbol>
+    <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M7 17V7h10" /><path d="M17 17 7 7" /></symbol>
+    <symbol id="i-clock-3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6h4" /></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol>
+    <symbol id="i-chef-hat" viewBox="0 0 24 24"><path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /><path d="M6 16h12" /></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /><rect x="3" y="7" width="18" height="4" rx="1" /></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></symbol>
+  </defs></svg>
+
+  <!-- شريط علوي مثبت (sticky يكفي كمرجع للعناصر المطلقة بداخله) -->
+  <div class="sticky top-0 z-50 overflow-hidden flex h-11 items-center justify-between gap-3 bg-gradient-to-l from-navy via-[#1d3356] to-navy px-4 sm:px-6 lg:px-8 text-xs text-cream shadow-md border-b border-gold/40">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-gold/35 to-transparent animate-shimmer"></div>
+
+    <span class="relative z-10 flex min-w-0 items-center gap-2 font-bold text-[#f6dc9c]">
+      <svg class="icon shrink-0 text-gold" width="15" height="15"><use href="#i-truck" /></svg>
+      <span class="truncate">توصيل مجاني بالكامل  لجميع طلبات السويداء والفروع</span>
+    </span>
+    <span class="relative z-10 hidden sm:flex items-center gap-2 font-medium shrink-0">
+      <span class="rounded bg-gold/20 px-2 py-0.5 text-[11px] font-bold text-[#f6dc9c] border border-gold/40">تحضير يومي</span>
+      <span>٨:٠٠ ص — ١١:٠٠ م</span>
+      <svg class="icon text-gold" width="13" height="13"><use href="#i-sparkles" /></svg>
+    </span>
+  </div>
+
+  <!-- الهيدر -->
+  <div class="border-b border-line">
+    <header class="container-x relative flex h-24 sm:h-28 items-center justify-between gap-4">
+      <a href="#home" aria-label="حلويات الحلّاج — الصفحة الرئيسية" class="grid h-20 w-24 sm:h-24 sm:w-28 place-items-center overflow-hidden mix-blend-multiply shrink-0">
+        <img src="assets/logo.jpeg" alt="شعار حلويات الحلّاج" width="768" height="768" data-fallback-text="الحلّاج" class="h-full w-full object-contain" />
+      </a>
+
+<nav
+  id="mobileNav"
+  aria-label="قائمة الجوال"
+  class="absolute inset-x-0 top-full z-40 mt-2 flex flex-col divide-y divide-line/70 rounded-2xl border border-line bg-cream px-5 py-2 shadow-xl md:hidden origin-top transition-all duration-300 ease-out opacity-0 -translate-y-2 scale-95 invisible pointer-events-none"
+>
+  <a href="#menu" class="block w-full py-3.5 text-sm font-bold text-navy transition hover:text-gold">أصنافنا</a>
+  <a href="#preparation-video" class="block w-full py-3.5 text-sm font-bold text-navy transition hover:text-gold">خطوات التحضير</a>
+  <a href="#hallaj-story-timeline" class="block w-full py-3.5 text-sm font-bold text-navy transition hover:text-gold">مسيرتنا</a>
+  <a href="#branches" class="block w-full py-3.5 text-sm font-bold text-navy transition hover:text-gold">فروعنا</a>
+  <a href="#reviews" class="block w-full py-3.5 text-sm font-bold text-navy transition hover:text-gold">آراء العملاء</a>
+</nav>
+
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <button id="openCartBtn" type="button" class="btn btn-gold !min-h-[44px] !px-4 !py-2 text-xs sm:text-sm">
+          <span class="relative inline-flex shrink-0">
+            <svg class="icon" width="20" height="20"><use href="#i-cart" /></svg>
+            <span id="cartCount" class="absolute -top-2.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 font-grotesk text-[10px] font-bold leading-none text-cream ring-2 ring-gold">0</span>
+          </span>
+          <span>السلة</span>
+        </button>
+
+        <a href="#branches" class="btn btn-navy hidden lg:inline-flex">
+          زوروا أقرب فرع
+          <svg class="icon" width="17" height="17"><use href="#i-arrow-up-left" /></svg>
+        </a>
+
+       <button
+  id="menuBtn"
+  type="button"
+  aria-label="فتح قائمة التنقل"
+  aria-expanded="false"
+  aria-controls="mobileNav"
+  class="grid md:hidden h-11 w-11 shrink-0 place-items-center rounded-lg border border-line bg-light text-navy transition hover:border-gold cursor-pointer"
+>
+  <svg
+    id="menuIconSvg"
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="h-5 w-5"
+    aria-hidden="true"
+  >
+    <path id="menuPathTop" d="M4 6h16" />
+    <path id="menuPathMid" d="M4 12h16" />
+    <path id="menuPathBot" d="M4 18h16" />
+  </svg>
+</button>
+      </div>
+
+      <nav id="mobileNav" aria-label="قائمة الجوال"
+        class="absolute inset-x-4 sm:inset-x-6 top-full z-40 mt-1 hidden flex-col rounded-xl border border-line bg-cream p-4 shadow-xl md:hidden">
+        <a href="#menu" class="border-b border-line/70 py-3 text-sm font-medium hover:text-gold">أصنافنا</a>
+        <a href="#preparation-video" class="border-b border-line/70 py-3 text-sm font-medium hover:text-gold">خطوات التحضير</a>
+        <a href="#hallaj-story-timeline" class="border-b border-line/70 py-3 text-sm font-medium hover:text-gold">مسيرتنا</a>
+        <a href="#branches" class="border-b border-line/70 py-3 text-sm font-medium hover:text-gold">فروعنا</a>
+        <a href="#reviews" class="pt-3 text-sm font-medium hover:text-gold">آراء العملاء</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <!-- القسم الافتتاحي (الهيرو) -->
+    <section id="home" class="container-x py-section relative">
+      <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-14">
+        <div>
+          <div class="eyebrow"><span class="h-px w-6 bg-gold"></span> حِرفة شرقية بمذاق يجمعنا</div>
+          <h1 class="mb-6 text-[clamp(32px,4.5vw,58px)] font-bold leading-[1.35] tracking-[-0.03em]">
+            ضيافتكم أجمل،<br />
+            <em class="font-medium not-italic text-gold">عندما تبدأ من الحلّاج.</em>
+          </h1>
+          <p class="mb-8 max-w-lg text-sm sm:text-base leading-[2] text-muted">
+            نُحضّر الحلويات الشرقية وقوالب المناسبات يومياً بمكونات مختارة بعناية، ونصلكم بتوصيل مجاني ليصل طعم الضيافة إلى مائدتكم في الوقت المناسب.
+          </p>
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#menu" class="btn btn-navy">
+              تصفّح الأصناف
+              <svg class="icon" width="18" height="18"><use href="#i-arrow-up-left" /></svg>
+            </a>
+            <a href="#preparation-video" class="text-link">
+              <span class="grid h-9 w-9 place-items-center rounded-full border border-line bg-light text-xs">▶</span>
+              <span>شاهد خطوات التحضير</span>
+            </a>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-4 border-t border-line/80 pt-6">
+            <span class="text-gold"><svg class="icon" width="24" height="24"><use href="#i-chef-hat" /></svg></span>
+            <div>
+              <strong class="block text-xs sm:text-sm">خبرة متوارثة في كل قطعة</strong>
+              <small class="mt-0.5 block text-xs text-muted">طعم متوازن يناسب العائلة والمناسبات</small>
+            </div>
+            <span class="hidden sm:inline-block h-8 w-px bg-line"></span>
+            <span class="font-grotesk text-[10px] leading-[1.7] tracking-[1.5px] text-muted [direction:ltr]">
+              FREE DELIVERY.<br />CRAFTED DAILY.
+            </span>
+          </div>
+        </div>
+
+        <!-- px-2 يحمي إطار الـ outline من القص على الشاشات الصغيرة -->
+        <div class="relative mx-auto w-full max-w-[500px] lg:max-w-none px-2 sm:px-3 animate-arrive">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-b-2xl rounded-t-[120px] sm:rounded-t-[200px] bg-light outline outline-1 outline-offset-4 sm:outline-offset-8 outline-line shadow-sm">
+            <img src="assets/hero.jpg" alt="تشكيلة بقلاوة وحلويات شرقية محشوة بالفستق الحلبي" width="1472" height="1104" fetchpriority="high" class="h-full w-full animate-photo object-cover object-center" />
+          </div>
+          <div class="absolute left-0 sm:-left-4 bottom-16 sm:bottom-14 flex h-24 w-24 sm:h-28 sm:w-28 -rotate-12 flex-col items-center justify-center gap-1 rounded-full border-4 border-cream bg-navy text-cream shadow-lg">
+            <svg class="icon text-gold" width="18" height="18"><use href="#i-sparkles" /></svg>
+            <span class="text-xs font-bold">توصيل مجاني</span>
+            <small class="text-[10px] opacity-80">لكافة الفروع</small>
+          </div>
+          <div class="mt-6 flex items-center justify-between gap-3 text-xs text-muted">
+            <span>جودة المكونات أساس المذاق الأصيل.</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#menu" aria-label="الانتقال إلى قسم الأصناف" class="mt-8 hidden lg:inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-navy transition hover:border-gold hover:text-gold">
+        <svg class="icon" width="17" height="17"><use href="#i-arrow-down" /></svg>
+      </a>
+    </section>
+
+    <!-- شريط المزايا -->
+    <section aria-label="مزايا حلويات الحلّاج" class="border-y border-line bg-light py-6">
+      <div class="container-x grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+          <svg class="icon shrink-0 text-gold" width="20" height="20"><use href="#i-truck" /></svg>
+          <span>توصيل مجاني داخل السويداء</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+          <svg class="icon shrink-0 text-gold" width="20" height="20"><use href="#i-chef-hat" /></svg>
+          <span>تحضير يومي طازج</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+          <svg class="icon shrink-0 text-gold" width="20" height="20"><use href="#i-gift" /></svg>
+          <span>تشكيلات مناسبة للضيافة</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+          <svg class="icon shrink-0 text-gold" width="20" height="20"><use href="#i-map-pin" /></svg>
+          <span>فروع قريبة في السويداء وشهبا</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الأصناف -->
+    <section id="menu" class="sec bg-cream">
+      <div class="container-x">
+        <div class="reveal section-head flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow !mb-2">تشكيلة الأصناف</div>
+            <h2 class="h2">اختيارات تناسب <em class="font-medium not-italic text-gold">كل مناسبة.</em></h2>
+          </div>
+          <p class="text-xs sm:text-sm leading-[1.9] text-muted md:max-w-sm">
+            اختر التصنيف المناسب وأضف ما تفضل إلى السلة مع <strong class="text-navy">توصيل مجاني</strong> بالكامل.
+          </p>
+        </div>
+
+        <div id="filters" role="tablist" aria-label="تصنيفات الأصناف" class="mb-8 flex flex-wrap gap-2"></div>
+        <div id="sortFilters" class="mb-8 flex flex-wrap items-center gap-2"></div>
+        <div id="products" class="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 grid-gap"></div>
+      </div>
+    </section>
+
+    <!-- قسم الحكاية -->
+    <section id="story" class="sec bg-light border-y border-line">
+      <div class="container-x grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-14">
+        <div class="reveal">
+          <div class="eyebrow">فلسفتنا في الضيافة</div>
+          <h2 class="h2">للمذاق أصول.<br /><em class="font-medium not-italic text-gold">وللأصول… الحلّاج.</em></h2>
+          <p class="mt-6 text-sm leading-[2.1] text-muted">
+            نؤمن بأن التفاصيل الصغيرة هي التي تصنع الفارق؛ بدءاً من اختيار المكونات وتوازن القوام وصولاً إلى التقديم المرتب الذي يليق بضيوفكم.
+          </p>
+          <p class="mt-4 text-sm leading-[2.1] text-muted">
+            سواء كان اللقاء عائلياً بسيطاً أو مناسبة كبيرة، نحرص أن تكون كل قطعة حاضرة بطعمها المألوف وجودتها الثابتة.
+          </p>
+          <div class="mt-6">
+            <a href="#branches" class="text-link">
+              تعرف على مواقع فروعنا
+              <svg class="icon" width="19" height="19"><use href="#i-arrow-up-left" /></svg>
+            </a>
+          </div>
+          <div class="mt-8 border-t border-line pt-6 text-2xl sm:text-3xl font-bold text-gold">
+            الحلّاج <span class="mr-3 text-xs font-normal text-muted">حلاوة تُقدّم بحب</span>
+          </div>
+        </div>
+
+        <div class="reveal relative mx-auto w-full max-w-[500px] lg:max-w-none">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl rounded-bl-[100px] sm:rounded-bl-[160px] bg-[#ead9b8] shadow-sm">
+            <img src="assets/9.jpeg" alt="حلاوة الجبن بالقشطة والفستق الحلبي" width="1472" height="1104" loading="lazy" class="h-full w-full object-cover" />
+          </div>
+          <span class="mt-4 sm:mt-0 sm:absolute sm:left-0 sm:bottom-6 inline-block rounded-lg bg-navy px-5 py-3 text-xs sm:text-sm font-medium text-cream shadow-md">
+            قوام متوازن وطعم يثبت في الذاكرة
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم فيديو خطوات التحضير -->
+    <section id="preparation-video" class="sec bg-navy text-cream">
+      <div class="container-x">
+        <div class="mx-auto max-w-[960px]">
+          <div class="reveal section-head text-center">
+            <div class="eyebrow !mb-3 justify-center">من قلب المعمل</div>
+            <h2 class="h2">خطوات التحضير، <em class="font-medium not-italic text-gold">بكل إتقان.</em></h2>
+            <p class="mx-auto mt-3 max-w-xl text-xs sm:text-sm leading-[1.9] opacity-80">
+              تعرّف على مراحل تحضير الحلويات الشرقية خطوة بخطوة؛ من تجهيز الحشوة والمكونات وصولاً إلى التقطير والتقديم.
+            </p>
+          </div>
+
+          <div class="reveal overflow-hidden rounded-2xl border border-gold/35 bg-[#0d192c] shadow-2xl">
+            <div class="aspect-video w-full">
+              <video
+                src="assets/vedio.mp4"
+                title="خطوات تحضير المبرومة والحلويات الشرقية بالفستق الحلبي"
+                aria-label="خطوات تحضير المبرومة والحلويات الشرقية بالفستق الحلبي"
+                controls
+                playsinline
+                preload="metadata"
+                class="h-full w-full object-cover"
+              >
+                متصفحك الحالي لا يدعم تشغيل الفيديو المباشر.
+              </video>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl border border-cream/10 bg-white/5 px-4 py-4">
+              <b class="ml-2 font-grotesk text-xs font-bold text-gold">01</b>
+              <span>تجهيز العجين والفستق الحلبي</span>
+            </div>
+            <div class="rounded-xl border border-cream/10 bg-white/5 px-4 py-4">
+              <b class="ml-2 font-grotesk text-xs font-bold text-gold">02</b>
+              <span>التشكيل والتحميص المتقن</span>
+            </div>
+            <div class="rounded-xl border border-cream/10 bg-white/5 px-4 py-4">
+              <b class="ml-2 font-grotesk text-xs font-bold text-gold">03</b>
+              <span>التقطير والتقديم الطازج</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم القصة والإحصائيات والخط الزمني -->
+    <section id="hallaj-story-timeline" class="sec bg-cream border-b border-line">
+      <div class="container-x">
+        <div class="reveal section-head flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow !mb-2">مسيرتنا عبر الزمن</div>
+            <h2 class="h2">قصة <em class="font-medium not-italic text-gold">الحلّاج</em> وأرقام نعتز بها</h2>
+          </div>
+          <p class="max-w-md text-xs sm:text-sm leading-[1.9] text-muted">
+            تطوّر مستمر حافظ على جوهر الحرفة الشرقية وواكب احتياجات الضيافة اليومية والمناسبات.
+          </p>
+        </div>
+
+        <!-- نص القصة -->
+        <div class="reveal mb-8 rounded-2xl border border-line bg-light p-5 sm:p-8">
+          <h3 class="mb-3 text-lg sm:text-xl font-bold text-navy">بداية واضحة واستمرار مبني على الثقة</h3>
+          <p class="m-0 text-xs sm:text-sm leading-[2.1] text-muted">
+            بدأت <strong class="text-navy">حلويات الحلّاج</strong> بهدف بسيط: تقديم حلويات شرقية وكيك مناسبات بطعم أصيل وقوام متقن يجمع بين قرمشة الطبقات وغنى المكونات. ومع توسّع حضورنا في السويداء وشهبا، أصبحت منتجاتنا جزءاً أساسياً من ضيافة العائلات ومناسباتهم.
+          </p>
+        </div>
+
+        <!-- الأرقام المتزايدة -->
+        <div id="statsCounters" class="reveal mb-8 grid grid-cols-2 lg:grid-cols-4 grid-gap">
+          <div class="rounded-xl border border-line bg-light/70 p-5 sm:p-6 text-center shadow-sm">
+            <div class="font-grotesk text-3xl sm:text-4xl font-bold text-gold">
+              +<span class="stat-num" data-target="15">0</span>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm font-bold text-navy">سنوات من الخبرة والحرفة</p>
+          </div>
+
+          <div class="rounded-xl border border-line bg-light/70 p-5 sm:p-6 text-center shadow-sm">
+            <div class="font-grotesk text-3xl sm:text-4xl font-bold text-gold">
+              <span class="stat-num" data-target="4">0</span>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm font-bold text-navy">فروع ومواقع في خدمتكم</p>
+          </div>
+
+          <div class="rounded-xl border border-line bg-light/70 p-5 sm:p-6 text-center shadow-sm">
+            <div class="font-grotesk text-3xl sm:text-4xl font-bold text-gold">
+              +<span class="stat-num" data-target="120">0</span>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm font-bold text-navy">صنف حلويات وكيك ومناسبات</p>
+          </div>
+
+          <div class="rounded-xl border border-line bg-light/70 p-5 sm:p-6 text-center shadow-sm">
+            <div class="font-grotesk text-3xl sm:text-4xl font-bold text-gold">
+              +<span class="stat-num" data-target="50000">0</span>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm font-bold text-navy">طلب ومناسبة تمت ضيافتها</p>
+          </div>
+        </div>
+
+        <!-- الخط الزمني التفاعلي مع السكرول -->
+        <div id="scrollTimelineBox" class="reveal rounded-2xl border border-line bg-light/60 p-5 sm:p-8">
+          <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-navy">محطات رئيسية في مسيرة الحلّاج</h3>
+          </div>
+
+          <!-- مسار قطعة الحلو (يظهر من lg ليتناسب مع 4 أعمدة) -->
+          <div class="relative hidden lg:block mb-8 pt-6 pb-2 px-6">
+            <div aria-hidden="true" class="h-1.5 w-full rounded-full bg-line overflow-hidden">
+              <div id="timelineProgressBar" class="h-full w-0 rounded-full bg-gradient-to-l from-gold via-[#d8ab5c] to-navy transition-[width] duration-200 ease-out"></div>
+            </div>
+
+            <div
+              id="timelineSweetPiece"
+              aria-hidden="true"
+              class="pointer-events-none absolute top-0 right-6 z-20 flex h-14 w-14 -translate-y-1 items-center justify-center rounded-full border-2 border-[#f6dc9c] bg-gold shadow-xl transition-[right,transform] duration-200 ease-out"
+            >
+              <img src="assets/7.jpg" alt="قطعة حلو متحركة على الخط الزمني" class="h-full w-full rounded-full object-cover" />
+            </div>
+          </div>
+
+          <!-- مراحل الخط الزمني -->
+          <ol id="timelineSteps" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-gap list-none p-0 m-0">
+            <li data-step="0" class="timeline-step cursor-pointer rounded-xl border border-line bg-cream p-5 transition duration-300 hover:-translate-y-1 hover:border-gold">
+              <div class="mb-3 flex items-center justify-between">
+                <span class="rounded bg-light px-2.5 py-0.5 font-grotesk text-xs font-bold text-gold border border-line">01</span>
+                <span class="step-dot h-2.5 w-2.5 rounded-full bg-gold/40 transition"></span>
+              </div>
+              <h4 class="text-sm font-bold text-navy">التأسيس والبداية</h4>
+              <p class="mt-2 text-xs leading-[1.85] text-muted">انطلاق العمل بالاعتماد على مكونات مختارة وضبط وصفات الضيافة الشرقية.</p>
+            </li>
+
+            <li data-step="1" class="timeline-step cursor-pointer rounded-xl border border-line bg-cream p-5 transition duration-300 hover:-translate-y-1 hover:border-gold">
+              <div class="mb-3 flex items-center justify-between">
+                <span class="rounded bg-light px-2.5 py-0.5 font-grotesk text-xs font-bold text-gold border border-line">02</span>
+                <span class="step-dot h-2.5 w-2.5 rounded-full bg-gold/40 transition"></span>
+              </div>
+              <h4 class="text-sm font-bold text-navy">افتتاح الفروع</h4>
+              <p class="mt-2 text-xs leading-[1.85] text-muted">التوسع لتغطية المحوري وساحة تشرين وطريق قنوات وشهبا لتسهيل الوصول.</p>
+            </li>
+
+            <li data-step="2" class="timeline-step cursor-pointer rounded-xl border border-line bg-cream p-5 transition duration-300 hover:-translate-y-1 hover:border-gold">
+              <div class="mb-3 flex items-center justify-between">
+                <span class="rounded bg-light px-2.5 py-0.5 font-grotesk text-xs font-bold text-gold border border-line">03</span>
+                <span class="step-dot h-2.5 w-2.5 rounded-full bg-gold/40 transition"></span>
+              </div>
+              <h4 class="text-sm font-bold text-navy">كيك ومناسبات</h4>
+              <p class="mt-2 text-xs leading-[1.85] text-muted">إضافة تشكيلات مخصصة لحفلات العائلة والمناسبات الخاصة بجودة متناسقة.</p>
+            </li>
+
+            <li data-step="3" class="timeline-step cursor-pointer rounded-xl border border-line bg-cream p-5 transition duration-300 hover:-translate-y-1 hover:border-gold">
+              <div class="mb-3 flex items-center justify-between">
+                <span class="rounded bg-navy px-2.5 py-0.5 font-grotesk text-xs font-bold text-[#f6dc9c]">04</span>
+                <span class="step-dot h-2.5 w-2.5 rounded-full bg-gold/40 transition"></span>
+              </div>
+              <h4 class="text-sm font-bold text-navy">الطلب والتوصيل اليومي</h4>
+              <p class="mt-2 text-xs leading-[1.85] text-muted">سهولة اختيار الأصناف وإرسال الطلب عبر واتساب مع توصيل مجاني يومياً.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الفروع والخريطة -->
+    <section id="branches" class="sec bg-cream">
+      <div class="container-x">
+        <div class="reveal section-head flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow !mb-2">فروعنا</div>
+            <h2 class="h2">نستقبلكم يومياً <em class="font-medium not-italic text-gold">في فروعنا.</em></h2>
+          </div>
+          <span class="flex items-center gap-2 text-xs sm:text-sm text-muted">
+            <svg class="icon shrink-0 text-gold" width="18" height="18"><use href="#i-clock-3" /></svg>
+            <span>يومياً من ٨:٠٠ صباحاً حتى ١١:٠٠ مساءً</span>
+          </span>
+        </div>
+
+        <div id="branchGrid" class="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 grid-gap"></div>
+
+        <div class="reveal mt-8 overflow-hidden rounded-2xl border border-line bg-light shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 sm:px-6 py-4 text-xs">
+            <span class="flex items-center gap-2 font-bold text-navy">
+              <svg class="icon shrink-0 text-gold" width="16" height="16"><use href="#i-map-pin" /></svg>
+              <span>خريطة الفروع التفاعلية — اضغط على أي فرع أو علامة لعرض تفاصيل الموقع</span>
+            </span>
+            <button id="resetMapBtn" type="button" class="rounded-lg border border-line bg-cream px-3.5 py-2 font-bold text-navy transition hover:border-gold cursor-pointer">
+              عرض جميع الفروع
+            </button>
+          </div>
+          <div id="branchesMap" class="relative z-0 h-72 sm:h-96 w-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم آراء العملاء -->
+    <section id="reviews" class="sec bg-light border-t border-line">
+      <div class="container-x">
+        <div class="reveal section-head flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow !mb-2">آراء العملاء</div>
+            <h2 class="h2">ماذا يقول <em class="font-medium not-italic text-gold">عملاؤنا؟</em></h2>
+          </div>
+          <p class="text-xs sm:text-sm text-muted">انطباعات حقيقية من زوار فروعنا في السويداء وشهبا</p>
+        </div>
+
+        <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-3 grid-gap"></div>
+      </div>
+    </section>
+
+    <!-- قسم الدعوة للتواصل -->
+    <section class="sec bg-cream border-t border-line text-center">
+      <div class="container-x">
+        <div class="mx-auto max-w-2xl">
+          <svg class="icon mx-auto mb-4 text-gold" width="28" height="28"><use href="#i-sparkles" /></svg>
+          <h2 class="h2">هل تستعدون <em class="font-medium not-italic text-gold">لمناسبة قريبة؟</em></h2>
+          <p class="mb-8 mt-3 text-xs sm:text-sm leading-[1.9] text-muted">
+            تواصلوا معنا مباشرة عبر واتساب لتنسيق طلبكم أو الاستفسار عن الأصناف المتوفرة مع توصيل مجاني.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <a id="ctaWhatsappBtn" href="https://wa.me/963933445566" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+              <svg class="icon" width="18" height="18"><use href="#i-whatsapp" /></svg>
+              <span>تواصل عبر واتساب</span>
+            </a>
+            <a href="#menu" class="btn btn-navy">
+              العودة إلى الأصناف
+              <svg class="icon" width="18" height="18"><use href="#i-arrow-up-left" /></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="site-footer bg-navy text-cream border-t border-gold/25">
+    <div class="container-x">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12 pb-10">
+        <a href="#home" aria-label="حلويات الحلّاج — الصفحة الرئيسية" class="group flex items-center gap-4 sm:col-span-2 lg:col-span-1">
+          <span class="grid h-20 w-24 sm:h-24 sm:w-28 place-items-center overflow-hidden rounded-2xl border-2 border-gold/70 bg-cream p-1.5 shadow-md transition duration-200 group-hover:border-gold group-hover:shadow-lg shrink-0">
+            <img
+              src="assets/logo.jpeg"
+              alt="شعار حلويات الحلّاج"
+              width="768"
+              height="768"
+              data-fallback-text="الحلّاج"
+              class="h-full w-full object-contain mix-blend-multiply transition duration-200 group-hover:scale-105"
+            />
+          </span>
+          <div>
+            <span class="block text-base sm:text-lg font-bold leading-[1.6] text-cream transition group-hover:text-gold">
+              أصالة المذاق.<br />وجمال الضيافة.
+            </span>
+          </div>
+        </a>
+
+        <div>
+          <h3 class="mb-4 text-sm font-bold text-gold">روابط سريعة</h3>
+          <ul class="m-0 flex flex-wrap sm:flex-col gap-x-5 gap-y-3 list-none p-0 text-xs sm:text-sm">
+            <li><a href="#menu" class="opacity-85 transition hover:text-gold">أصنافنا</a></li>
+            <li><a href="#preparation-video" class="opacity-85 transition hover:text-gold">خطوات التحضير</a></li>
+            <li><a href="#hallaj-story-timeline" class="opacity-85 transition hover:text-gold">مسيرتنا</a></li>
+            <li><a href="#branches" class="opacity-85 transition hover:text-gold">فروعنا</a></li>
+            <li><a href="#reviews" class="opacity-85 transition hover:text-gold">آراء العملاء</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="mb-4 text-sm font-bold text-gold">مواقعنا وأوقات العمل</h3>
+          <p class="m-0 text-xs sm:text-sm leading-[2] opacity-80">
+            السويداء (المحوري · ساحة تشرين · طريق قنوات) وشهبا
+          </p>
+          <span class="mt-2 inline-block text-xs font-bold text-gold">يومياً: ٨:٠٠ صباحاً — ١١:٠٠ مساءً</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gold/20 pt-6 text-xs text-cream/70">
+        <span>© <span id="year"></span> حلويات الحلّاج. جميع الحقوق محفوظة.</span>
+        <span class="font-grotesk text-[10px] tracking-[1.5px] text-gold/80 [direction:ltr] hidden md:inline">FREE DELIVERY · AL HALLAJ SWEETS</span>
+        <a href="#home" aria-label="العودة إلى أعلى الصفحة" class="grid h-9 w-9 place-items-center rounded-full border border-gold text-gold transition hover:bg-gold hover:text-navy">
+          <svg class="icon" width="18" height="18"><use href="#i-arrow-up" /></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- زر واتساب عائم (نفس الهامش الجانبي للصفحة) -->
+  <a
+    id="floatingWhatsappBtn"
+    href="https://wa.me/963933445566"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="تواصل معنا عبر واتساب"
+    title="تواصل معنا عبر واتساب"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-gold bg-gradient-to-br from-[#d6aa5c] via-gold to-[#9c7230] text-navy shadow-xl transition duration-200 hover:-translate-y-1 hover:brightness-105 animate-gold-pulse"
+  >
+    <svg class="icon" width="22" height="22"><use href="#i-whatsapp" /></svg>
+  </a>
+
+  <!-- نافذة سلة الطلبات -->
+  <div id="cartBackdrop" class="fixed inset-0 z-50 hidden bg-navy/60 backdrop-blur-[2px]"></div>
+  <aside
+    id="cartDrawer"
+    aria-label="سلة الطلبات"
+    class="fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-full max-w-md -translate-x-full flex-col border-r border-line bg-cream shadow-2xl transition-transform duration-300"
+  >
+
+
+  
+    <div class="flex items-center justify-between border-b border-line bg-light px-5 sm:px-6 py-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="icon text-gold" width="20" height="20"><use href="#i-cart" /></svg>
+        <h3 class="text-base font-bold text-navy">سلة طلباتكم</h3>
+      </div>
+    <button
+  id="closeCartBtn"
+  type="button"
+  aria-label="إغلاق السلة"
+  class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2 border-line bg-cream text-navy transition hover:border-gold cursor-pointer"
+>
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="h-5 w-5"
+    aria-hidden="true"
+  >
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </svg>
+</button>
+    </div>
+
+    <div class="flex items-center justify-between border-b border-line bg-[#f8f1e3] px-5 sm:px-6 py-3 text-xs font-bold text-navy">
+      <span class="flex items-center gap-2 text-gold">
+        <svg class="icon" width="16" height="16"><use href="#i-truck" /></svg>
+        <span>التوصيل مجاني بالكامل</span>
+      </span>
+      <span class="text-muted">٠ ل.س أجور توصيل</span>
+    </div>
+
+    <div id="cartItems" class="flex-1 space-y-3 overflow-y-auto px-5 sm:px-6 py-4"></div>
+
+    <div class="space-y-3 border-t border-line bg-light px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="flex items-center justify-between text-xs text-muted">
+        <span>أجور التوصيل</span>
+        <span class="font-bold text-gold">مجاني</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-bold text-navy">
+        <span>الإجمالي</span>
+        <span id="cartTotal" class="font-grotesk text-gold">0</span>
+      </div>
+      <button id="checkoutWhatsappBtn" type="button" class="btn btn-gold w-full">
+        <svg class="icon" width="18" height="18"><use href="#i-whatsapp" /></svg>
+        <span>إرسال الطلب عبر واتساب</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- سكريبت Leaflet -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- ملفات الجافاسكريبت المقسّمة -->
+  <script src="js/data.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/map-timeline.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
